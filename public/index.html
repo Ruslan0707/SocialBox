@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizza Time — Hot pizza in 30 minutes</title>
+    <style>
+      :root {
+        --bg: #0f0f14;
+        --card: #1c1c27;
+        --accent: #ff6b35;
+        --accent-soft: #ff9f68;
+        --text: #f5f6fa;
+        --muted: #b6bccf;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: linear-gradient(180deg, #0b0b10 0%, #141421 100%);
+        color: var(--text);
+      }
+
+      .container {
+        width: min(1100px, 92%);
+        margin: 0 auto;
+      }
+
+      header {
+        padding: 28px 0;
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(10px);
+        background-color: #101018b3;
+        z-index: 2;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .brand {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+      }
+
+      .brand span {
+        color: var(--accent);
+      }
+
+      .cart-pill {
+        background: var(--card);
+        border: 1px solid #ffffff1f;
+        border-radius: 999px;
+        padding: 8px 14px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+        gap: 24px;
+        padding: 32px 0;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 1.05;
+      }
+
+      .hero p {
+        color: var(--muted);
+        font-size: 1.06rem;
+      }
+
+      .hero-card {
+        background: radial-gradient(circle at 20% 20%, #ff6b3538, #171722);
+        border: 1px solid #ffffff1f;
+        border-radius: 16px;
+        padding: 20px;
+      }
+
+      .menu {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin: 14px 0 24px;
+      }
+
+      .pizza-card {
+        background: var(--card);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #ffffff15;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pizza-card img {
+        width: 100%;
+        aspect-ratio: 16/10;
+        object-fit: cover;
+      }
+
+      .pizza-card .content {
+        padding: 14px;
+      }
+
+      .pizza-card h3 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .pizza-card p {
+        color: var(--muted);
+        font-size: 0.93rem;
+        min-height: 40px;
+      }
+
+      .card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: var(--accent);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--accent-soft);
+      }
+
+      .checkout {
+        background: var(--card);
+        border: 1px solid #ffffff1f;
+        border-radius: 16px;
+        padding: 18px;
+        margin: 20px 0 40px;
+      }
+
+      .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .checkout label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #ffffff2b;
+        background: #11111a;
+        color: white;
+      }
+
+      #status {
+        margin-top: 12px;
+        font-weight: 600;
+      }
+
+      .ok {
+        color: #4ade80;
+      }
+
+      .error {
+        color: #fb7185;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .checkout-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container topbar">
+        <div class="brand">🍕 Pizza <span>Time</span></div>
+        <div class="cart-pill" id="cart-info">Cart: 0 items · $0.00</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <h1>Hot pizza delivered in <span style="color: var(--accent)">30 minutes</span></h1>
+          <p>
+            Fresh dough, rich sauce, premium toppings. Choose your pizza, add to cart and pay online.
+            Demo mode is supported out of the box.
+          </p>
+        </div>
+        <div class="hero-card">
+          <strong>Payment modes:</strong>
+          <ul>
+            <li>Demo payment (works immediately)</li>
+            <li>Stripe mode if <code>STRIPE_SECRET_KEY</code> is set on backend</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Menu</h2>
+        <div class="menu" id="menu"></div>
+      </section>
+
+      <section class="checkout">
+        <h2>Checkout</h2>
+        <div class="checkout-grid">
+          <div>
+            <label for="name">Name</label>
+            <input id="name" placeholder="John Doe" />
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" placeholder="+1 555 000 1122" />
+          </div>
+          <div>
+            <label for="card">Card number</label>
+            <input id="card" placeholder="4242 4242 4242 4242" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <div>
+              <label for="exp">EXP</label>
+              <input id="exp" placeholder="12/30" />
+            </div>
+            <div>
+              <label for="cvc">CVC</label>
+              <input id="cvc" placeholder="123" />
+            </div>
+          </div>
+        </div>
+        <button id="pay-btn" style="margin-top: 14px">Pay now</button>
+        <div id="status"></div>
+      </section>
+    </main>
+
+    <script>
+      const menuNode = document.getElementById('menu');
+      const cartInfo = document.getElementById('cart-info');
+      const statusNode = document.getElementById('status');
+      const cart = new Map();
+
+      function updateCartInfo() {
+        let items = 0;
+        let total = 0;
+        for (const item of cart.values()) {
+          items += item.qty;
+          total += item.qty * item.price;
+        }
+        cartInfo.textContent = `Cart: ${items} items · $${total.toFixed(2)}`;
+      }
+
+      function addToCart(pizza) {
+        const existing = cart.get(pizza.id);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.set(pizza.id, { ...pizza, qty: 1 });
+        }
+        updateCartInfo();
+      }
+
+      async function loadMenu() {
+        const response = await fetch('/api/menu');
+        const data = await response.json();
+
+        data.forEach((pizza) => {
+          const card = document.createElement('article');
+          card.className = 'pizza-card';
+          card.innerHTML = `
+            <img src="${pizza.image}" alt="${pizza.name}" loading="lazy" />
+            <div class="content">
+              <h3>${pizza.name}</h3>
+              <p>${pizza.description}</p>
+              <div class="card-bottom">
+                <strong>$${pizza.price.toFixed(2)}</strong>
+                <button>+ Add</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('button').addEventListener('click', () => addToCart(pizza));
+          menuNode.appendChild(card);
+        });
+      }
+
+      async function pay() {
+        statusNode.className = '';
+        statusNode.textContent = '';
+
+        if (cart.size === 0) {
+          statusNode.className = 'error';
+          statusNode.textContent = 'Cart is empty. Add pizza first.';
+          return;
+        }
+
+        const customer = {
+          name: document.getElementById('name').value.trim(),
+          phone: document.getElementById('phone').value.trim()
+        };
+
+        const orderPayload = {
+          customer,
+          items: [...cart.values()].map((item) => ({ id: item.id, qty: item.qty }))
+        };
+
+        const orderRes = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload)
+        });
+
+        if (!orderRes.ok) {
+          statusNode.className = 'error';
+          statusNode.textContent = 'Could not create order';
+          return;
+        }
+
+        const order = await orderRes.json();
+        const paymentPayload = {
+          orderId: order.id,
+          cardNumber: document.getElementById('card').value,
+          exp: document.getElementById('exp').value,
+          cvc: document.getElementById('cvc').value
+        };
+
+        const payRes = await fetch('/api/payments/pay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(paymentPayload)
+        });
+
+        const paymentResult = await payRes.json();
+
+        if (!payRes.ok) {
+          statusNode.className = 'error';
+          statusNode.textContent = paymentResult.message || 'Payment failed';
+          return;
+        }
+
+        statusNode.className = 'ok';
+        statusNode.textContent = `✅ ${paymentResult.message}. Order ${paymentResult.order.id} paid: $${paymentResult.order.total.toFixed(
+          2
+        )}`;
+        cart.clear();
+        updateCartInfo();
+      }
+
+      document.getElementById('pay-btn').addEventListener('click', pay);
+      loadMenu().catch(() => {
+        statusNode.className = 'error';
+        statusNode.textContent = 'Failed to load menu';
+      });
+    </script>
+  </body>
+</html>

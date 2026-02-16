@@ -1,26 +1,29 @@
-# SocialBox
-SocialBox is a Bruteforce Attack Framework [ Facebook , Gmail , Instagram ,Twitter ] , Coded By Belahsan Ouerghi
-# Installation
+# Pizza Time 🍕
+
+Simple pizza shop website with cart and near-real payment flow.
+
+## What is implemented
+
+- Bright landing page + pizza menu
+- Cart with quantity and total
+- Checkout form
+- Backend order creation endpoint
+- Payment endpoint with 2 modes:
+  - **Demo mode (default):** use card `4242 4242 4242 4242` and any valid `MM/YY + CVC`
+  - **Stripe mode:** if `STRIPE_SECRET_KEY` is set, backend creates Stripe PaymentIntent
+
+## Run locally
+
+```bash
+npm install
+npm start
 ```
-sudo apt-get install git
-git clone https://github.com/TunisianEagles/SocialBox.git
-cd SocialBox
-chmod +x SocialBox.sh
-chmod +x install-sb.sh
-./install-sb.sh
-./SocialBox.sh
-```
-# Screenshots :
-![Test Image 8](https://raw.githubusercontent.com/TunisianEagles/SocialBox/master/Screenshots/sb.png)
-# Tested On :
-* Backbox linux
-* Ubuntu 
-* Kali linux
-# Contact
-* [Contact](https://www.facebook.com/ouerghi.belahsan) - Belahsan Ouerghi
-# Authors :
-* facebook  : Imad
-* gmail     : Ha3MrX
-* instagram : thelinuxchoice
-* Twitter   : thelinuxchoice
-* SocialBox : Belahsan Ouerghi
+
+Open http://localhost:3000
+
+## API
+
+- `GET /api/menu`
+- `POST /api/orders`
+- `POST /api/payments/pay`
+
